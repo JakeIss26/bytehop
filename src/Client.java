@@ -10,11 +10,25 @@ public class Client {
         PrintWriter writer = new PrintWriter(outputStream, true);
         Scanner scanner = new Scanner(System.in);
         BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        Thread inputThread = new Thread(() -> {
+            while (true) {
+                writer.println(scanner.nextLine());
+            }
+        });
+
+        inputThread.setDaemon(true);
+
+        inputThread.start();
+
 
         while (true) {
-            writer.println(scanner.nextLine());
             String msg = reader.readLine();
-            System.out.println(msg);
+            if (msg == null) {
+                socket.close();
+                break;
+            }
+
+            System.out.println("Server: " + msg);
         }
     }
 }
